@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AppKiller</string>
+    <string name="service_description">Monitors foreground apps and force-stops conflicting apps based on rules.</string>
+</resources>

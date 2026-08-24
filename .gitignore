@@ -1,0 +1,7 @@
+# ADB keys (sensitive)
+.adb-keys/
+
+# Build outputs
+appkiller/app-debug.apk
+appkiller/app/build/
+appkiller/.gradle/

@@ -1,0 +1,35 @@
+FROM eclipse-temurin:17-jdk
+
+# Environment variables
+ENV ANDROID_HOME=/opt/android-sdk
+ENV GRADLE_HOME=/opt/gradle
+ENV PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${GRADLE_HOME}/bin:${PATH}"
+
+# Install dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    unzip \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Android SDK command-line tools
+RUN mkdir -p ${ANDROID_HOME}/cmdline-tools && \
+    wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/cmdline-tools.zip && \
+    unzip -q /tmp/cmdline-tools.zip -d ${ANDROID_HOME}/cmdline-tools && \
+    mv ${ANDROID_HOME}/cmdline-tools/cmdline-tools ${ANDROID_HOME}/cmdline-tools/latest && \
+    rm /tmp/cmdline-tools.zip
+
+# Accept licenses and install SDK packages
+RUN yes | sdkmanager --licenses && \
+    sdkmanager "platform-tools" "build-tools;28.0.3" "platforms;android-28"
+
+# Install Gradle 7.6
+RUN wget -q https://services.gradle.org/distributions/gradle-7.6-bin.zip -O /tmp/gradle.zip && \
+    unzip -q /tmp/gradle.zip -d /opt && \
+    mv /opt/gradle-7.6 ${GRADLE_HOME} && \
+    rm /tmp/gradle.zip
+
+# Working directory
+WORKDIR /app
+
+# Default build command
+CMD ["gradle", "assembleDebug", "--no-daemon"]

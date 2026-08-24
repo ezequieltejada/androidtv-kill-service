@@ -1,0 +1,16 @@
+{
+  "rules": [
+    {
+      "trigger": "com.android.mgstv",
+      "kill": ["org.smarttube.stable", "com.fctv77.app"]
+    },
+    {
+      "trigger": "org.smarttube.stable",
+      "kill": ["com.android.mgstv", "com.fctv77.app"]
+    },
+    {
+      "trigger": "com.fctv77.app",
+      "kill": ["com.android.mgstv", "org.smarttube.stable"]
+    }
+  ]
+}

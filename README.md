@@ -1,14 +1,14 @@
-# Mi Box ADB Toolkit
+# Android TV ADB Toolkit
 
-Docker-based ADB toolkit for managing a Xiaomi Mi Box S (Android 9) over the network — no local Android tools required.
+Docker-based ADB toolkit for managing an Android TV device over the network — no local Android tools required.
 
-Includes **AppKiller**, a minimal AccessibilityService that automatically kills background apps when a target app comes to the foreground, freeing RAM on the resource-constrained Mi Box.
+Includes **AppKiller**, a minimal AccessibilityService that automatically kills background apps when a target app comes to the foreground, freeing RAM on resource-constrained devices.
 
 ## Prerequisites
 
 - Docker installed on the host
-- Mi Box and host on the same local network
-- ADB Network Debugging enabled on the Mi Box:
+- Android TV device and host on the same local network
+- ADB Network Debugging enabled on the device:
   1. Settings → Device Preferences → About → tap "Build" 7 times
   2. Settings → Device Preferences → Developer options → enable **Network debugging**
 
@@ -50,7 +50,7 @@ docker build -t adb-tools .
 All ADB commands go through `./adb.sh`, which handles Docker, networking, and key management transparently.
 
 ```bash
-# Interactive shell on the Mi Box
+# Interactive shell on the device
 ./adb.sh shell
 
 # Install an APK
@@ -94,7 +94,7 @@ cd appkiller
 ```
 
 The deploy script:
-1. Installs the APK on the Mi Box
+1. Installs the APK on the device
 2. Creates `/sdcard/appkiller/` on the device
 3. Pushes `rules.json` to the device
 4. Grants storage permission (for reading the config file)
@@ -108,16 +108,16 @@ Edit `rules.json` to define your kill rules:
 {
   "rules": [
     {
-      "trigger": "com.android.mgstv",
-      "kill": ["org.smarttube.stable", "com.fctv77.app"]
+      "trigger": "com.example.app1",
+      "kill": ["com.example.app2", "com.example.app3"]
     },
     {
-      "trigger": "org.smarttube.stable",
-      "kill": ["com.android.mgstv", "com.fctv77.app"]
+      "trigger": "com.example.app2",
+      "kill": ["com.example.app1", "com.example.app3"]
     },
     {
-      "trigger": "com.fctv77.app",
-      "kill": ["com.android.mgstv", "org.smarttube.stable"]
+      "trigger": "com.example.app3",
+      "kill": ["com.example.app1", "com.example.app2"]
     }
   ]
 }
@@ -142,10 +142,10 @@ Monitor the service in real-time:
 
 Example output:
 ```
-D AppKillerService: Foreground changed to: com.android.mgstv
-D AppKillerService: Trigger matched: com.android.mgstv, killing 2 apps
-D AppKillerService: Force-stopping: org.smarttube.stable
-D AppKillerService: Force-stopping: com.fctv77.app
+D AppKillerService: Foreground changed to: com.example.app1
+D AppKillerService: Trigger matched: com.example.app1, killing 2 apps
+D AppKillerService: Force-stopping: com.example.app2
+D AppKillerService: Force-stopping: com.example.app3
 ```
 
 ### Finding Package Names
@@ -168,20 +168,20 @@ To discover the package name of any app:
 | Problem | Solution |
 |---------|----------|
 | `failed to authenticate` | Accept the authorization prompt on the TV. If keys were lost, delete `.adb-keys/` and reconnect. |
-| `unable to connect` | Verify Mi Box IP (check Settings → About → Status). Ensure network debugging is on. |
+| `unable to connect` | Verify device IP (check Settings → About → Status). Ensure network debugging is on. |
 | Permission denied reading rules | Run: `./adb.sh shell pm grant com.etejada.appkiller android.permission.READ_EXTERNAL_STORAGE` |
 | Service not triggering | Check it's enabled: `./adb.sh shell settings get secure enabled_accessibility_services` |
-| Service killed by OS | Low memory — consider removing more bloat apps (see AGENT.md) |
-| Need to disable AppKiller | `./adb.sh shell settings put secure enabled_accessibility_services com.spocky.projengmenu/.services.ProjectivyAccessibilityService` |
+| Service killed by OS | Low memory — consider removing unused system apps |
+| Need to disable AppKiller | Remove its entry from: `./adb.sh shell settings get secure enabled_accessibility_services` and `put` back the rest |
 | Rebuild after code changes | `cd appkiller && ./build-apk.sh && ./deploy.sh` |
 
-## Device Info
+## Device Setup
 
-| Property | Value |
-|----------|-------|
-| Model | MIBOX4 (Xiaomi Mi Box S) |
-| Android | 9 (API 28) |
-| IP | 192.168.1.132:5555 |
-| Network | `--network host` Docker (no port mapping needed) |
+Update `adb.sh` with your device's IP and port:
 
-See [AGENT.md](AGENT.md) for detailed device notes, removed bloatware, BLE remote optimizations, and button remapping config.
+```bash
+MIBOX_IP="<your-device-ip>"
+MIBOX_PORT="5555"
+```
+
+See [AGENT.md](AGENT.md) for detailed device-specific notes and optimizations.
